@@ -8,7 +8,7 @@ fi
 git init -qqq
 git remote add origin https://github.com/aonach/docker-magento
 git fetch origin -qqq
-git checkout origin/20240502-update-php8.2 -- compose
+git checkout origin/36546506-update-php8.3 -- compose
 
 mv compose/* ./
 mv compose/.gitignore ./
