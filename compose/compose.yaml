@@ -20,31 +20,32 @@ services:
       - ~/.composer:/var/www/.composer:cached
       - ~/.ssh/id_rsa:/var/www/.ssh/id_rsa:cached
       - ~/.ssh/known_hosts:/var/www/.ssh/known_hosts:cached
-      - appdata:/var/www/html
+      - ./wordpress:/var/www/wordpress:cached
+      - ./src:/var/www/html:cached
       - sockdata:/sock
       - ssldata:/etc/nginx/certs
-    #extra_hosts: &appextrahosts
+    extra_hosts: &appextrahosts
       ## Selenium support, replace "magento.test" with URL of your site
       #- "magento.test:172.17.0.1"
       ## Linux, uncomment for Xdebug capabilities:
-      #- "host.docker.internal:host-gateway"
+      - "host.docker.internal:host-gateway"
 
   phpfpm:
-    image: markoshust/magento-php:8.4-fpm-2
+    image: markoshust/magento-php:8.5-fpm-0
     volumes: *appvolumes
     env_file: env/phpfpm.env
-    #extra_hosts: *appextrahosts
+    extra_hosts: *appextrahosts
 
   phpfpm-xdebug:
-    image: markoshust/magento-php:8.4-fpm-xdebug-2
+    image: markoshust/magento-php:8.5-fpm-xdebug-0
     volumes: *appvolumes
     env_file:
       - env/phpfpm.env
       - env/phpfpm-xdebug.env
-    #extra_hosts: *appextrahosts
+    extra_hosts: *appextrahosts
 
   db:
-    image: mariadb:11.4
+    image: mariadb:11.8
     command:
       --max_allowed_packet=64M
       --optimizer_use_condition_selectivity=1
@@ -70,7 +71,7 @@ services:
   #    - dbdata:/var/lib/mysql
 
   redis:
-    image: valkey/valkey:8.1-alpine
+    image: valkey/valkey:9.1-alpine
     ports:
       - "6379:6379"
 
