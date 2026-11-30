@@ -55,7 +55,7 @@ show_requirements_from_tsv() {
     echo "• PHP image:        markoshust/magento-php:$php"
     echo "• Composer:         $composer"
     echo "• Database:         $db"
-    echo "• OpenSearch image: markoshust/magento-opensearch:$os"
+    echo "• Search image:     $(versions_search_image "$os")"
     echo "• Cache/Session:    $cache"
     echo "• Message Queue:    markoshust/magento-rabbitmq:$rmq"
     echo "• Web Server:       markoshust/magento-nginx:$nginx"

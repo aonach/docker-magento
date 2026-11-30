@@ -2,7 +2,12 @@
 echo "Fixing filesystem ownerships..."
 
 if [ -z "$1" ]; then
-  bin/rootnotty chown -R app:app /var/www/
+  # Aonach: skip bind mounts of the host's home directory (~/.composer, and
+  # ~/.ssh if a site ever adds one). A recursive chown follows them and
+  # re-owns the host's files to the container's uid, breaking host ssh/git.
+  bin/rootnotty find /var/www -mindepth 1 -maxdepth 1 \
+    ! -name .composer ! -name .ssh \
+    -exec chown -R app:app {} +
 else
   bin/rootnotty chown -R app:app /var/www/html/"$1"
 fi

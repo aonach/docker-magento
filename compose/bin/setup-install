@@ -17,6 +17,18 @@ source "$ENV_DIR/rabbitmq.env"
 # shellcheck source=../env/redis.env
 source "$ENV_DIR/redis.env"
 
+# Aonach: the search service runs Elasticsearch or OpenSearch depending on the
+# Magento version (compose/lib/versions.tsv), so pick the matching engine.
+SEARCH_INFO="$(bin/clinotty curl -s "http://${OPENSEARCH_HOST}:${OPENSEARCH_PORT}" || true)"
+if echo "$SEARCH_INFO" | grep -q '"distribution" *: *"opensearch"'; then
+  SEARCH_ENGINE=opensearch
+elif echo "$SEARCH_INFO" | grep -q '"number" *: *"8\.'; then
+  SEARCH_ENGINE=elasticsearch8
+else
+  SEARCH_ENGINE=elasticsearch7
+fi
+echo "Search service is ${SEARCH_ENGINE}."
+
 bin/clinotty bin/magento setup:install \
   --db-host="$MYSQL_HOST" \
   --db-name="$MYSQL_DATABASE" \
@@ -52,7 +64,7 @@ bin/clinotty bin/magento setup:install \
   --elasticsearch-port="$ES_PORT" \
   --opensearch-host="$OPENSEARCH_HOST" \
   --opensearch-port="$OPENSEARCH_PORT" \
-  --search-engine=opensearch \
+  --search-engine="$SEARCH_ENGINE" \
   --use-rewrites=1 \
   --cleanup-database \
   --no-interaction

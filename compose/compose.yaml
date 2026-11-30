@@ -2,6 +2,11 @@
 ## (https://github.com/markshust/docker-magento)
 ##
 ## Version 53.2.0
+##
+## Aonach fork (https://github.com/aonach/docker-magento). Defaults below match
+## Magento 2.4.7 on the live fleet; bin/detect-versions writes
+## compose.versions.yaml for other versions, and per-site exceptions go in
+## compose.override.yaml. Every image is pinned by digest (see CLAUDE.md).
 
 ## To use SSH, see https://github.com/markshust/docker-magento#ssh
 ## Linux users, see https://github.com/markshust/docker-magento#linux
@@ -12,22 +17,21 @@
 
 services:
   app:
-    image: markoshust/magento-nginx:1.28-0
+    image: markoshust/magento-nginx:1.28-0@sha256:12d211176a5800ef1ebdc909865a0a5ebc691d282a6df438b082ac5587f275de
     ports:
       - "80:8000"
       - "443:8443"
     volumes: &appvolumes
       - ~/.composer:/var/www/.composer:cached
-      - ~/.ssh/id_rsa:/var/www/.ssh/id_rsa:cached
-      - ~/.ssh/known_hosts:/var/www/.ssh/known_hosts:cached
-      - appdata:/var/www/html
+      - ./wordpress:/var/www/wordpress:cached
+      - ./src:/var/www/html:cached
       - sockdata:/sock
       - ssldata:/etc/nginx/certs
-    #extra_hosts: &appextrahosts
+    extra_hosts: &appextrahosts
       ## Selenium support, replace "magento.test" with URL of your site
       #- "magento.test:172.17.0.1"
       ## Linux, uncomment for Xdebug capabilities:
-      #- "host.docker.internal:host-gateway"
+      - "host.docker.internal:host-gateway"
     ## Varnish support, uncomment to route requests through Varnish. This
     ## swaps in an nginx config which proxies to the varnish service and
     ## serves the Varnish backend on port 8080. Defined as a config rather
@@ -37,21 +41,21 @@ services:
     #    target: /etc/nginx/conf.d/default.conf
 
   phpfpm:
-    image: markoshust/magento-php:8.4-fpm-3
+    image: markoshust/magento-php:8.2-fpm-10@sha256:3df23da120c95d40e8264d71037cb28225a2811480e4c3f2f9f5d7876a5f1c40
     volumes: *appvolumes
     env_file: env/phpfpm.env
-    #extra_hosts: *appextrahosts
+    extra_hosts: *appextrahosts
 
   phpfpm-xdebug:
-    image: markoshust/magento-php:8.4-fpm-xdebug-3
+    image: markoshust/magento-php:8.2-fpm-xdebug-10@sha256:28dbcf77e6940acacd7517abc46d69a16ca0a4aa9be3baa50b4b23be2ad816ad
     volumes: *appvolumes
     env_file:
       - env/phpfpm.env
       - env/phpfpm-xdebug.env
-    #extra_hosts: *appextrahosts
+    extra_hosts: *appextrahosts
 
   db:
-    image: mariadb:11.4
+    image: mariadb:11.8@sha256:73c35e8483b56390cc98f8d6d9840244bd03c929aea7109490641b9389a18088
     command:
       --max_allowed_packet=64M
       --optimizer_use_condition_selectivity=1
@@ -60,6 +64,14 @@ services:
     ports:
       - "3306:3306"
     env_file: env/db.env
+    ## Aonach: upgrade an existing data volume in place when the MariaDB image
+    ## moves up (e.g. 10.4 -> 11.8). MYSQL_HOST=localhost overrides the "db"
+    ## value from env/db.env inside this container only: the entrypoint's
+    ## upgrade runs against a server with networking off, and the client
+    ## would otherwise try to reach "db" over TCP and fail to start.
+    environment:
+      - "MARIADB_AUTO_UPGRADE=1"
+      - "MYSQL_HOST=localhost"
     volumes:
       - dbdata:/var/lib/mysql
 
@@ -77,7 +89,7 @@ services:
   #    - dbdata:/var/lib/mysql
 
   redis:
-    image: valkey/valkey:8.1-alpine
+    image: valkey/valkey:8.1-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
     ports:
       - "6379:6379"
 
@@ -88,8 +100,16 @@ services:
   #  ports:
   #    - "6379:6379"
 
+  ## Aonach: one search service for both engines. The image is Elasticsearch
+  ## 7.17 or OpenSearch (set per Magento version by bin/detect-versions, or per
+  ## site in compose.override.yaml), and the "elasticsearch" alias lets sites
+  ## configured with either hostname reach it.
   opensearch:
-    image: markoshust/magento-opensearch:3-0
+    networks:
+      default:
+        aliases:
+          - elasticsearch
+    image: markoshust/magento-elasticsearch:7.17-1@sha256:8361fcad329c621da94ff2205c51b53d090cd7b22c2bf386a16c5dd3a26ee1d1
     ports:
       - "9200:9200"
       - "9300:9300"
@@ -130,7 +150,7 @@ services:
   #    #- "xpack.security.enabled=false"
 
   rabbitmq:
-    image: markoshust/magento-rabbitmq:4.2-0
+    image: markoshust/magento-rabbitmq:4.2-0@sha256:80c28c6ea9ee874ee21d2a39de3e43437bef7e167fef8a90e2cbcecb8bafb24e
     ports:
       - "15672:15672"
       - "5672:5672"
@@ -139,7 +159,7 @@ services:
     env_file: env/rabbitmq.env
 
   mailcatcher:
-    image: sj26/mailcatcher:v0.10.0
+    image: sj26/mailcatcher:v0.10.0@sha256:5d153a4daadf0c266f29c3856085741f06ca1e3768671f4267622d3e3ffe5564
     ports:
       - "1080:1080"
 

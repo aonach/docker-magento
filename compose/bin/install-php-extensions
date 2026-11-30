@@ -1,10 +1,20 @@
 #!/usr/bin/env bash
+# Aonach: pinned release and checksum (upstream fetched releases/latest).
+IPE_VERSION=2.13.2
+IPE_SHA256=27fa8d80bd4e22feb9ddcadff1ca40c8f3e8ea942eb2dd8f446ed1afd2f2f0ab
+
 if ! bin/cliq ls /usr/local/bin/install-php-extensions; then
-  echo "Downloading install-php-extensions, just a moment..."
+  echo "Downloading install-php-extensions ${IPE_VERSION}, just a moment..."
   bin/rootnotty curl -sSLf \
-    -o /usr/local/bin/install-php-extensions \
-    https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions
-  bin/rootnotty chmod +x /usr/local/bin/install-php-extensions
+    -o /tmp/install-php-extensions \
+    "https://github.com/mlocati/docker-php-extension-installer/releases/download/${IPE_VERSION}/install-php-extensions"
+  if ! bin/rootnotty sh -c "echo '${IPE_SHA256}  /tmp/install-php-extensions' | sha256sum -c -"; then
+    echo "install-php-extensions checksum does not match, not installing."
+    bin/rootnotty rm -f /tmp/install-php-extensions
+    exit 1
+  fi
+  bin/rootnotty install -m 0755 /tmp/install-php-extensions /usr/local/bin/install-php-extensions
+  bin/rootnotty rm -f /tmp/install-php-extensions
 fi
 
 bin/root install-php-extensions "$@"

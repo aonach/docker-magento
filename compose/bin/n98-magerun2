@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
+# Aonach: pinned release and checksum. Upstream checked the download against a
+# checksum fetched from the same server, which proves nothing.
+N98_VERSION=10.1.0
+N98_SHA256=76c931312f3ab6a5a5e1dbd40544cf43f9ecab176bca6a3597ebf4a3413fe270
+
 if ! bin/cliq ls bin/n98-magerun2.phar; then
-  echo "Downloading n98-magerun2.phar, just a moment..."
-  bin/clinotty curl -sS -O https://files.magerun.net/n98-magerun2.phar
-  bin/clinotty curl -sS -o n98-magerun2.phar.sha256 https://files.magerun.net/sha256.php?file=n98-magerun2.phar
-  bin/clinotty shasum -a 256 -c n98-magerun2.phar.sha256
-  [ $? != 0 ] && echo "sha256 checksum do not match!" && exit
+  echo "Downloading n98-magerun2 ${N98_VERSION}, just a moment..."
+  bin/clinotty curl -sSLf -o n98-magerun2.phar \
+    "https://github.com/netz98/n98-magerun2/releases/download/${N98_VERSION}/n98-magerun2.phar"
+  if ! bin/clinotty sh -c "echo '${N98_SHA256}  n98-magerun2.phar' | sha256sum -c -"; then
+    echo "n98-magerun2 checksum does not match, not installing."
+    bin/cliq rm -f n98-magerun2.phar
+    exit 1
+  fi
 
   bin/cliq chmod +x n98-magerun2.phar
   bin/cliq mkdir -p bin
