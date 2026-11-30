@@ -89,6 +89,7 @@ help:
 	@echo "$(call format,stop,'Stop all project containers.')"
 	@echo "$(call format,stopall,'Stop all docker running containers.')"
 	@echo "$(call format,test,'Run unit tests for a specific path.')"
+	@echo "$(call format,update-repo-db,'Aonach: dump the local DB into ../docker-resources/database.tar.gz.')"
 	@echo "$(call format,update,'Update your project to the latest version of docker-magento.')"
 	@echo "$(call format,xdebug,'Deprecated. Xdebug now runs in a dedicated phpfpm-xdebug container$(comma) triggered by the XDEBUG_SESSION cookie. See README.')"
 
@@ -285,6 +286,9 @@ stop:
 stopall:
 	@./bin/stopall $(call args)
 	
+update-repo-db:
+	@./bin/update-repo-db
+
 update:
 	@./bin/update
 
