@@ -17,7 +17,7 @@ Remotes: `origin` is the fork and `upstream` is markshust. **The fork exists for
 ## Branches
 
 - `main` is the single branch for every Magento version. It's upstream's release (currently 53.2.0) plus the Aonach delta below. Work goes on a branch cut from `main` with a PR back into it. There's no `test` branch.
-- `20240502-update-php8.2`, `36546506-update-php8.3` and `36850584-update-php8.5` are the frozen pre-53 per-PHP branches that existing stacks were installed from. Delete them once every stack is on `main`.
+- The old per-PHP branches (`master`, `20240502-update-php8.2`, `36546506-update-php8.3`, `36850584-update-php8.5`) were deleted once every local stack had moved to `main`. Don't recreate per-version branches: a new Magento or PHP version is a row in `compose/lib/versions.tsv`.
 - **Pulling in a new upstream release:** `git fetch upstream --tags`, branch from `main`, `git merge <tag>`, then re-check the delta: image pins in `compose*.yaml` and `compose/lib/image-digests.tsv`, the Aonach rows in `versions.tsv`, and anything upstream changed in the scripts listed below. Merge, don't rebase.
 
 ## Aonach delta over upstream
