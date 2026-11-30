@@ -89,6 +89,16 @@ resolve_edition() {
     return 0
   fi
   if [ -f "src/composer.json" ]; then
+    # Aonach: site repos often rename the project (e.g. "aonach/<site>"), so
+    # take the edition from the Magento product package it requires first.
+    if grep -qE '"magento/product-(community|enterprise)-edition"' src/composer.json; then
+      printf 'magento\n'
+      return 0
+    fi
+    if grep -qE '"mage-os/product-community-edition"' src/composer.json; then
+      printf 'mage-os\n'
+      return 0
+    fi
     # Pull the "name" field from composer.json with a portable sed/grep pair —
     # no jq/yq dependency, since this script runs on the host before any
     # container is guaranteed to exist.
