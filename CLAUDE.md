@@ -10,6 +10,10 @@ Stacks are built by **[`aonach/aonach-docker-setup`](https://github.com/aonach/a
 
 Remotes: `origin` is the fork and `upstream` is markshust. **The fork exists for supply-chain protection.** Nothing should fetch scripts from upstream or pull an image by a tag that can be re-pushed.
 
+## This repository is public
+
+**Never name a client, a client's site or store, a domain, or a person** in anything that reaches this repo: files, commit messages, branch names, PR titles and descriptions, and review or issue comments. Describe the case instead ("a 2.4.7 site that runs OpenSearch live", "a site whose composer.json is renamed"). Commit messages can't be rewritten without a force-push, and GitHub keeps every edit of a PR description in a public history, so get it right first time. Site-specific detail belongs in the private `aonach/aonach-docker-setup` repo, or in the site's own repo.
+
 ## Branches
 
 - `main` is the single branch for every Magento version. It's upstream's release (currently 53.2.0) plus the Aonach delta below. Work goes on a branch cut from `main` with a PR back into it. There's no `test` branch.
@@ -41,7 +45,7 @@ Keep it small and marked with `Aonach:` comments so upstream merges stay easy.
 - Most helpers wrap `bin/docker-compose exec phpfpm ...`: `bin/cli`, `bin/clinotty` (no TTY, for scripts), `bin/root`, `bin/magento`, `bin/composer`. They call each other by relative path, so run them from the `dock-` folder. `bin/start` ends with a background `cache-clean --watch` that keeps its output open. For scripted restarts, use `bin/docker-compose up -d --remove-orphans`.
 - The compose project name is the stack folder's name. Two `dock-<name>` folders with the same name share containers and volumes.
 - Fresh installs (`bin/setup`) aren't Aonach's workflow. It runs `rm -rf src`, which only removes the symlink in a real stack. Stacks are built around an existing site repo instead.
-- **The container user is uid 1000**, baked into upstream's images at build time. On a host where your uid differs (Joseph's is 1001), files `bin/fixowns` touches in `src` become 1000-owned on the host. Fixing that properly means building images with a different `APP_ID`.
+- **The container user is uid 1000**, baked into upstream's images at build time. On a host where your uid differs, files `bin/fixowns` touches in `src` become 1000-owned on the host. Fixing that properly means building images with a different `APP_ID`.
 - **Docker Compose here is 2.6.0**, which doesn't support the `!override` YAML tag or `depends_on.required`, so override files can add or replace keys but can't remove list entries.
 
 ## Checks
