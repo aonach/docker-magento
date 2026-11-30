@@ -2,6 +2,9 @@
 set -o errexit
 
 # Updates Magento's nginx.conf.sample so cookie-triggered Xdebug routing works.
+# (Aonach: nginx starts either way, thanks to the fallback upstream in
+# template/nginx/fastcgi-backend.conf. Re-run this after a composer install
+# that re-deploys the stock file, to get Xdebug routing back.)
 # Magento's nginx.conf.sample uses `fastcgi_pass fastcgi_backend;` which
 # resolves to a literal upstream. We swap it to `fastcgi_pass $fastcgi_backend;`
 # so the value comes from the XDEBUG_SESSION cookie map defined in the
@@ -41,7 +44,7 @@ fi
 # shellcheck disable=SC2016
 # Literal `$` again: matching the nginx variable, not expanding a shell one.
 if ! grep -q 'fastcgi_pass[[:space:]]*\$fastcgi_backend;' "$NGINX_SAMPLE"; then
-  echo "$NGINX_SAMPLE has no 'fastcgi_pass \$fastcgi_backend;' line after the rewrite; nginx will not start."
+  echo "$NGINX_SAMPLE has no 'fastcgi_pass \$fastcgi_backend;' line after the rewrite; Xdebug cookie routing won't work."
   exit 1
 fi
 
