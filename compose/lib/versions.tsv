@@ -25,7 +25,7 @@
 #                     https://raw.githubusercontent.com/graycoreio/github-actions-magento2/refs/heads/main/supported-version/src/versions/magento-open-source/individual.json
 #
 # edition	version	php	opensearch	nginx	db	rabbitmq	cache	composer
-magento	2.4.9	8.5-fpm-0	3-0	1.28-0	mariadb:11.8	4.2-0	valkey/valkey:9.1-alpine	2.9.8
+magento	2.4.9	8.4-fpm-2	3-0	1.28-0	mariadb:11.8@sha256:efb4959ef2c835cd735dbc388eb9ad6aab0c78dd64febcd51bc17481111890c4	4.2-0	valkey/valkey:9.1-alpine@sha256:ee91f7a174ac4d6a6b0685b3a60e321f0a9dbbb691f9b0e285be2ba1d1be8328	2.9.8
 magento	2.4.8	8.4-fpm-2	3-0	1.28-0	mariadb:11.4	4.2-0	valkey/valkey:8.1-alpine	2.9.8
 magento	2.4.7	8.3-fpm-7	3-0	1.28-0	mariadb:10.6	4.2-0	valkey/valkey:8.1-alpine	2.9.8
 magento	2.4.6	8.2-fpm-9	2.12-0	1.28-0	mariadb:10.6	4.2-0	redis:7.2-alpine	2.2.28

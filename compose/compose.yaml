@@ -12,14 +12,12 @@
 
 services:
   app:
-    image: markoshust/magento-nginx:1.28-0
+    image: markoshust/magento-nginx:1.28-0@sha256:12d211176a5800ef1ebdc909865a0a5ebc691d282a6df438b082ac5587f275de
     ports:
       - "80:8000"
       - "443:8443"
     volumes: &appvolumes
       - ~/.composer:/var/www/.composer:cached
-      - ~/.ssh/id_rsa:/var/www/.ssh/id_rsa:cached
-      - ~/.ssh/known_hosts:/var/www/.ssh/known_hosts:cached
       - ./wordpress:/var/www/wordpress:cached
       - ./src:/var/www/html:cached
       - sockdata:/sock
@@ -31,13 +29,13 @@ services:
       - "host.docker.internal:host-gateway"
 
   phpfpm:
-    image: markoshust/magento-php:8.5-fpm-0
+    image: markoshust/magento-php:8.4-fpm-2@sha256:6a4a7a7248a8700ac85b530374ffbc21687bc8bf9436519a2832d992757fc0c6
     volumes: *appvolumes
     env_file: env/phpfpm.env
     extra_hosts: *appextrahosts
 
   phpfpm-xdebug:
-    image: markoshust/magento-php:8.5-fpm-xdebug-0
+    image: markoshust/magento-php:8.4-fpm-xdebug-2@sha256:3bb6b9397d128db440fcf14cbc509eb8a1728e0d38d298d91ec9809a6977bbe1
     volumes: *appvolumes
     env_file:
       - env/phpfpm.env
@@ -45,7 +43,7 @@ services:
     extra_hosts: *appextrahosts
 
   db:
-    image: mariadb:11.8
+    image: mariadb:11.8@sha256:efb4959ef2c835cd735dbc388eb9ad6aab0c78dd64febcd51bc17481111890c4
     command:
       --max_allowed_packet=64M
       --optimizer_use_condition_selectivity=1
@@ -71,7 +69,7 @@ services:
   #    - dbdata:/var/lib/mysql
 
   redis:
-    image: valkey/valkey:9.1-alpine
+    image: valkey/valkey:9.1-alpine@sha256:ee91f7a174ac4d6a6b0685b3a60e321f0a9dbbb691f9b0e285be2ba1d1be8328
     ports:
       - "6379:6379"
 
@@ -83,7 +81,7 @@ services:
   #    - "6379:6379"
 
   opensearch:
-    image: markoshust/magento-opensearch:3-0
+    image: markoshust/magento-opensearch:3-0@sha256:27fd1c0c58059f16f11ff38a638fa17afe0493e71202df1d6ebe3dd255819606
     ports:
       - "9200:9200"
       - "9300:9300"
@@ -124,7 +122,7 @@ services:
   #    #- "xpack.security.enabled=false"
 
   rabbitmq:
-    image: markoshust/magento-rabbitmq:4.2-0
+    image: markoshust/magento-rabbitmq:4.2-0@sha256:80c28c6ea9ee874ee21d2a39de3e43437bef7e167fef8a90e2cbcecb8bafb24e
     ports:
       - "15672:15672"
       - "5672:5672"
@@ -133,7 +131,7 @@ services:
     env_file: env/rabbitmq.env
 
   mailcatcher:
-    image: sj26/mailcatcher:v0.10.0
+    image: sj26/mailcatcher:v0.10.0@sha256:5d153a4daadf0c266f29c3856085741f06ca1e3768671f4267622d3e3ffe5564
     ports:
       - "1080:1080"
 

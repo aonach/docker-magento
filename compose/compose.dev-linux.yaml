@@ -11,7 +11,7 @@ services:
     volumes: *appvolumes
     
   phpmyadmin:
-    image: linuxserver/phpmyadmin
+    image: linuxserver/phpmyadmin:latest@sha256:d2d9aea658c6af5a6bdc4e6a91cca3fafb13c856b0a79c2df52a2dac2b7fa6db
     env_file: env/db.env
     ports:
       - "8080:80"
