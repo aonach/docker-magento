@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Export the running container DB and refresh ../docker-resources/database.tar.gz
+# Run from the dock-<project> folder root: bin/update-repo-db
+set -e
+YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
+docker_resources=../docker-resources
+
+# Abort (keeping the current backup) if any step fails so a broken/empty dump
+# never overwrites the good database.tar.gz that everyone shares.
+fail() {
+    echo -e "${RED}## Failed: $1. Existing database.tar.gz left untouched. ${NC}" >&2
+    rm -f database.sql database.tar.gz
+    [ -f "${docker_resources}/database.tar.gz.old" ] && mv "${docker_resources}/database.tar.gz.old" "${docker_resources}/database.tar.gz"
+    exit 1
+}
+
+echo -e "${YELLOW}## Backing up existing database.tar.gz... ${NC}"
+[ -f "${docker_resources}/database.tar.gz" ] && mv "${docker_resources}/database.tar.gz" "${docker_resources}/database.tar.gz.old"
+
+echo -e "${YELLOW}## Dumping local database... ${NC}"
+bin/mysqldump > database.sql || fail "database dump"
+[ -s database.sql ] || fail "database dump produced an empty file"
+
+tar -czf database.tar.gz database.sql || fail "compressing dump"
+mv database.tar.gz "${docker_resources}/" || fail "moving dump into ${docker_resources}"
+rm -f database.sql
+
+# Only now that the new dump is safely in place do we drop the old backup.
+rm -f "${docker_resources}/database.tar.gz.old"
+echo -e "${YELLOW}## Done. Remember to commit ${docker_resources}/database.tar.gz. ${NC}"

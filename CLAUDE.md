@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Aonach's fork (`aonach/docker-magento`) of [markshust/docker-magento](https://github.com/markshust/docker-magento), the Docker Compose dev environment for Magento 2. It isn't an application. It ships a `compose/` template (compose files, `env/*.env`, `bin/*` helpers, `lib/versions.*`) that each local `~/dev/<site>/dock-<site>/` stack is installed from, plus upstream's `images/` Dockerfiles. Upstream's README documents every `bin/*` helper.
 
+Stacks are built by **[`aonach/aonach-docker-setup`](https://github.com/aonach/aonach-docker-setup)'s `setup2.sh`**, run from a site repo's root. It fetches this fork's `lib/template` from `main`, then adds site-specific pieces from the site's `docker-resources/`: `env.php`, `nginx.conf.sample`, the database, and an optional `compose.override.yaml`. Changes here that affect setup (script names, mounts, nginx, search) need checking against `setup2.sh`.
+
 Remotes: `origin` is the fork and `upstream` is markshust. **The fork exists for supply-chain protection.** Nothing should fetch scripts from upstream or pull an image by a tag that can be re-pushed.
 
 ## Branches
@@ -25,7 +27,9 @@ Keep it small and marked with `Aonach:` comments so upstream merges stay easy.
 - **Per-site exceptions** go in the stack's `compose.override.yaml`, which wins over `compose.versions.yaml` (e.g. a 2.4.7 site on PHP 8.3 overrides `phpfpm` and `phpfpm-xdebug`; an OpenSearch site overrides `opensearch`). Use pinned refs there too.
 - **Search:** one service named `opensearch` runs either Elasticsearch or OpenSearch. The search column of `versions.tsv` takes a full image ref when it contains a `/`. The service has the network alias `elasticsearch`, so sites configured with either hostname work, and `bin/setup-install` detects the engine (`elasticsearch7`/`elasticsearch8`/`opensearch`).
 - **MariaDB:** the `db` service sets `MARIADB_AUTO_UPGRADE=1` so an existing 10.4 volume upgrades in place, plus `MYSQL_HOST=localhost`. Without the latter, the entrypoint's upgrade client reads `MYSQL_HOST=db` from `env/db.env`, tries TCP against a server with networking off, and the container won't start.
-- **`bin/setup-nginx`** edits `nginx.conf.sample` inside the phpfpm container. A host-side write fails because `src` is owned by uid 1000.
+- **nginx fallback upstream** `fastcgi_backend` (`template/nginx/fastcgi-backend.conf`), described above.
+- **`bin/setup-nginx`** edits `nginx.conf.sample` inside the phpfpm container when it's running, because a host-side write fails once `src` is uid-1000 owned. Before the stack is up (as `setup2.sh` calls it), it edits on the host with `sed -i.bak`, which keeps the file mode. It fails loudly if the line isn't there afterwards.
+- **`bin/update-repo-db`** (Aonach) dumps the local database into `../docker-resources/database.tar.gz` for committing. It used to be embedded in `setup2.sh`.
 - **Runtime downloads are pinned with checksums:** `bin/install-php-extensions` and `bin/n98-magerun2` (version plus sha256), and `bin/cache-clean` (exact `mage-os/magento-cache-clean` version). Choose releases at least two weeks old when bumping.
 - `lib/template`, `lib/onelinesetup`, `compose/bin/update` and the README install commands point at this fork's `main`.
 - Upstream's image-build workflows, Claude workflow, `.claude/` release skill and `FUNDING.yml` are removed. The ShellCheck workflow's actions are pinned to commit SHAs. Aonach uses upstream's published images and doesn't build its own.
@@ -33,7 +37,7 @@ Keep it small and marked with `Aonach:` comments so upstream merges stay easy.
 ## How the template works
 
 - `bin/docker-compose` merges `compose.yaml` + `compose.healthcheck.yaml` + `compose.dev.yaml` (only the first two with `--no-dev`), then `compose.versions.yaml` and `compose.override.yaml` when present. Stacks run in dev mode: only `compose.dev.yaml` mounts `src/nginx.conf.sample` as nginx's `nginx.conf`.
-- Xdebug runs in its own `phpfpm-xdebug` container. nginx routes requests carrying the `XDEBUG_SESSION=PHPSTORM` cookie there, which needs `fastcgi_pass $fastcgi_backend;` in `nginx.conf.sample` (`bin/setup-nginx` makes that change). With the old line, the 53.x nginx image refuses to start ("no port in upstream fastcgi_backend").
+- Xdebug runs in its own `phpfpm-xdebug` container. nginx routes requests carrying the `XDEBUG_SESSION=PHPSTORM` cookie there, but only once `nginx.conf.sample` says `fastcgi_pass $fastcgi_backend;` (`bin/setup-nginx` makes that change). Magento's stock line, `fastcgi_pass fastcgi_backend;`, still works because of an Aonach fallback upstream (`template/nginx/fastcgi-backend.conf`, mounted as an nginx config), which sends everything to plain `phpfpm`. Without that fallback the 53.x nginx image won't start on the stock file, and `composer install` re-deploys the stock file whenever it installs `magento/magento2-base`.
 - Most helpers wrap `bin/docker-compose exec phpfpm ...`: `bin/cli`, `bin/clinotty` (no TTY, for scripts), `bin/root`, `bin/magento`, `bin/composer`. They call each other by relative path, so run them from the `dock-` folder. `bin/start` ends with a background `cache-clean --watch` that keeps its output open. For scripted restarts, use `bin/docker-compose up -d --remove-orphans`.
 - The compose project name is the stack folder's name. Two `dock-<name>` folders with the same name share containers and volumes.
 - Fresh installs (`bin/setup`) aren't Aonach's workflow. It runs `rm -rf src`, which only removes the symlink in a real stack. Stacks are built around an existing site repo instead.

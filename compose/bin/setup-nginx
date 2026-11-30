@@ -2,6 +2,9 @@
 set -o errexit
 
 # Updates Magento's nginx.conf.sample so cookie-triggered Xdebug routing works.
+# (Aonach: nginx starts either way, thanks to the fallback upstream in
+# template/nginx/fastcgi-backend.conf. Re-run this after a composer install
+# that re-deploys the stock file, to get Xdebug routing back.)
 # Magento's nginx.conf.sample uses `fastcgi_pass fastcgi_backend;` which
 # resolves to a literal upstream. We swap it to `fastcgi_pass $fastcgi_backend;`
 # so the value comes from the XDEBUG_SESSION cookie map defined in the
@@ -9,8 +12,7 @@ set -o errexit
 #
 # In dev mode, compose.dev.yaml bind-mounts ./src/nginx.conf.sample to
 # /var/www/html/nginx.conf, so modifying the sample updates the file the
-# container serves. The phpfpm container must be running (bin/setup starts
-# it before calling this).
+# container serves. Works with the stack up or down (see below).
 
 NGINX_SAMPLE="src/nginx.conf.sample"
 
@@ -19,15 +21,32 @@ if [ ! -f "$NGINX_SAMPLE" ]; then
   exit 1
 fi
 
-# Aonach: rewrite the file inside the phpfpm container. ./src is a bind mount
-# owned by the container's app user (uid 1000) after bin/fixowns, so a
-# host-side write fails whenever the host uid differs. Inside the container
-# the app user owns it, and GNU sed's -i is always available.
+# Aonach: when phpfpm is running, rewrite the file inside it. ./src is a bind
+# mount owned by the container's app user (uid 1000) after bin/fixowns, so a
+# host-side write fails whenever the host uid differs. Before the stack is up
+# (aonach-docker-setup's setup2.sh calls this before bin/start), edit it on the
+# host instead: `sed -i.bak` works on GNU and BSD sed and keeps the file's
+# mode, unlike the tempfile + mv upstream used (which left it 0600, unreadable
+# to nginx's app user).
 # shellcheck disable=SC2016
 # The `$fastcgi_backend` inside single quotes is intentionally literal —
 # it's the nginx variable referenced in the rewritten directive, not a
 # host shell variable.
-bin/clinotty sed -i -E 's|fastcgi_pass[[:space:]]+fastcgi_backend;|fastcgi_pass $fastcgi_backend;|g' nginx.conf.sample
+SED_EXPR='s|fastcgi_pass[[:space:]]+fastcgi_backend;|fastcgi_pass $fastcgi_backend;|g'
+PHPFPM_ID="$(bin/docker-compose ps -q phpfpm 2>/dev/null || true)"
+if [ -n "$PHPFPM_ID" ] && [ "$(docker inspect -f '{{.State.Running}}' "$PHPFPM_ID" 2>/dev/null)" = "true" ]; then
+  bin/clinotty sed -i -E "$SED_EXPR" nginx.conf.sample
+else
+  sed -i.bak -E "$SED_EXPR" "$NGINX_SAMPLE"
+  rm -f "$NGINX_SAMPLE.bak"
+fi
+
+# shellcheck disable=SC2016
+# Literal `$` again: matching the nginx variable, not expanding a shell one.
+if ! grep -q 'fastcgi_pass[[:space:]]*\$fastcgi_backend;' "$NGINX_SAMPLE"; then
+  echo "$NGINX_SAMPLE has no 'fastcgi_pass \$fastcgi_backend;' line after the rewrite; Xdebug cookie routing won't work."
+  exit 1
+fi
 
 # Reload nginx so any currently-running app container picks up the change.
 # Harmless no-op if the container isn't running yet (bin/setup case) or
