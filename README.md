@@ -10,6 +10,10 @@
   <a href="https://opensource.org/licenses/MIT" target="_blank"><img src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
 </div>
 
+> [!IMPORTANT]
+> **This is Aonach's fork** of [markshust/docker-magento](https://github.com/markshust/docker-magento). Install and update from this repository only (the commands below already point here), never from upstream: the fork exists so scripts and images are reviewed before they reach a stack. Every image is pinned by digest, the Magento 2.4.7/2.4.8/2.4.9 rows in `compose/lib/versions.tsv` match the live fleet, and `~/.ssh` is never mounted. See [`CLAUDE.md`](CLAUDE.md) for the Aonach changes and how to bump an image. The rest of this README is upstream's.
+
+
 ## Table of contents
 
 - [Docker Hub](#docker-hub)
@@ -219,7 +223,7 @@ mkdir -p ~/Sites/magento
 cd $_
 
 # Run this automated one-liner from the directory you want to install your project.
-curl -s https://raw.githubusercontent.com/markshust/docker-magento/master/lib/onelinesetup | bash -s -- magento.test mageos 3.6.0
+curl -s https://raw.githubusercontent.com/aonach/docker-magento/main/lib/onelinesetup | bash -s -- magento.test mageos 3.6.0
 ```
 
 The `magento.test` above defines the hostname to use, `mageos` is the edition (Mage-OS, the default), and `3.6.0` defines the version to install. Pass `community 2.4.9` (or another edition/version pair) instead to install Adobe Commerce / Magento Open Source. Note that since we need a write to `/etc/hosts` for DNS resolution, you will be prompted for your system password during setup.
@@ -246,7 +250,7 @@ mkdir -p ~/Sites/magento
 cd $_
 
 # Download the Docker Compose template:
-curl -s https://raw.githubusercontent.com/markshust/docker-magento/master/lib/template | bash
+curl -s https://raw.githubusercontent.com/aonach/docker-magento/main/lib/template | bash
 
 # Download the version of Magento (or Mage-OS) you want to use with:
 bin/download mageos 3.6.0
@@ -279,7 +283,7 @@ mkdir -p ~/Sites/magento
 cd $_
 
 # Download the Docker Compose template:
-curl -s https://raw.githubusercontent.com/markshust/docker-magento/master/lib/template | bash
+curl -s https://raw.githubusercontent.com/aonach/docker-magento/main/lib/template | bash
 
 # Take a backup of your existing database:
 bin/mysqldump > ~/Sites/existing/magento.sql

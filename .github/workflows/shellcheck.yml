@@ -4,27 +4,31 @@ on:
   push:
     paths:
       - "compose/bin/**"
+      - "compose/lib/**"
     branches:
-      - master
+      - main
   pull_request:
     paths:
       - "compose/bin/**"
+      - "compose/lib/**"
 
 permissions:
   contents: read
 
+# Aonach: actions pinned to commit SHAs (upstream used ludeeus/action-shellcheck@master).
 jobs:
   shellcheck:
     name: shellcheck
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run ShellCheck
-        uses: ludeeus/action-shellcheck@master
+        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
         id: check
         env:
           SHELLCHECK_OPTS: "-x -e SC2181 -P compose/bin -P compose/env"
         with:
+          version: v0.10.0
           check_together: true
           scandir: "./compose/bin"

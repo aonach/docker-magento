@@ -151,19 +151,19 @@ generate_yaml() {
 
 services:
   phpfpm:
-    image: markoshust/magento-php:$PHP_TAG
+    image: $(versions_pin "markoshust/magento-php:$PHP_TAG")
   phpfpm-xdebug:
-    image: markoshust/magento-php:${PHP_TAG/-fpm-/-fpm-xdebug-}
+    image: $(versions_pin "markoshust/magento-php:${PHP_TAG/-fpm-/-fpm-xdebug-}")
   app:
-    image: markoshust/magento-nginx:$NGINX_TAG
+    image: $(versions_pin "markoshust/magento-nginx:$NGINX_TAG")
   opensearch:
-    image: markoshust/magento-opensearch:$OS_TAG
+    image: $(versions_pin "$(versions_search_image "$OS_TAG")")
   db:
-    image: $DB_TAG
+    image: $(versions_pin "$DB_TAG")
   rabbitmq:
-    image: markoshust/magento-rabbitmq:$RMQ_TAG
+    image: $(versions_pin "markoshust/magento-rabbitmq:$RMQ_TAG")
   redis:
-    image: $CACHE_TAG
+    image: $(versions_pin "$CACHE_TAG")
 EOF
 }
 

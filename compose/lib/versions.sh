@@ -59,3 +59,32 @@ versions_lookup() {
 
   return 1
 }
+
+# --- Aonach additions -------------------------------------------------------
+#   versions_search_image <col> — the search column holds an OpenSearch tag
+#                                 (e.g. "3-0") or, when it contains a "/", a
+#                                 full image ref (e.g. an Elasticsearch image).
+#   versions_pin <image:tag>    — appends "@sha256:..." from image-digests.tsv
+#                                 when that exact image:tag is listed there.
+
+versions_search_image() {
+  case "$1" in
+    */*) printf '%s\n' "$1" ;;
+    *)   printf 'markoshust/magento-opensearch:%s\n' "$1" ;;
+  esac
+}
+
+versions_pin() {
+  local ref="$1" digests img digest
+  digests="$(dirname "$(versions_tsv_path)")/image-digests.tsv"
+  if [ -f "$digests" ]; then
+    while IFS=$'\t' read -r img digest; do
+      case "$img" in ''|'#'*) continue ;; esac
+      if [ "$img" = "$ref" ]; then
+        printf '%s@%s\n' "$ref" "$digest"
+        return 0
+      fi
+    done < "$digests"
+  fi
+  printf '%s\n' "$ref"
+}

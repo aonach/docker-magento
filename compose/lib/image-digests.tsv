@@ -1,0 +1,23 @@
+# Aonach: digest pins for images referenced by versions.tsv.
+# bin/detect-versions appends the digest to any image:tag listed here, so a
+# re-pushed tag on Docker Hub can't change what a stack runs. Keep these in
+# step with the pins in compose*.yaml. Columns are tab-separated.
+#
+# To bump an image: pull the new tag, take the multi-arch index digest from
+# `docker images --digests` (or the registry), and update both places.
+markoshust/magento-php:8.2-fpm-10	sha256:3df23da120c95d40e8264d71037cb28225a2811480e4c3f2f9f5d7876a5f1c40
+markoshust/magento-php:8.2-fpm-xdebug-10	sha256:28dbcf77e6940acacd7517abc46d69a16ca0a4aa9be3baa50b4b23be2ad816ad
+markoshust/magento-php:8.3-fpm-8	sha256:1bbe8ffc9613e891ad2f2018bfa16a936a3018a0856981714f3c9ed25d288d76
+markoshust/magento-php:8.3-fpm-xdebug-8	sha256:e905ad6a04c64a73aa95af1647e6cb350fccea082d69d5f356ce57581d98d7cb
+markoshust/magento-php:8.4-fpm-3	sha256:36aa0b0366892183f9708853486335b002800834e3aa69be0f973907e3d33eb8
+markoshust/magento-php:8.4-fpm-xdebug-3	sha256:9bae4de86505de4a858b426e0b61956e93efef9295f8a673f6cf44da432bace5
+markoshust/magento-php:8.5-fpm-1	sha256:bf94549f41f8afe8e6f619d320fc156af46fbec20bb54e7892514e6b5373f34b
+markoshust/magento-php:8.5-fpm-xdebug-1	sha256:251466f0a7700668117896da6901532556ff5c648e856bfaf8e33f2d6386a4f0
+markoshust/magento-nginx:1.28-0	sha256:12d211176a5800ef1ebdc909865a0a5ebc691d282a6df438b082ac5587f275de
+markoshust/magento-elasticsearch:7.17-1	sha256:8361fcad329c621da94ff2205c51b53d090cd7b22c2bf386a16c5dd3a26ee1d1
+markoshust/magento-opensearch:3-0	sha256:27fd1c0c58059f16f11ff38a638fa17afe0493e71202df1d6ebe3dd255819606
+markoshust/magento-opensearch:2.12-0	sha256:7096045a3c30007d5b3c59c19a3a7cef41a399ea45f3c3290db82df3da2cece9
+markoshust/magento-rabbitmq:4.2-0	sha256:80c28c6ea9ee874ee21d2a39de3e43437bef7e167fef8a90e2cbcecb8bafb24e
+mariadb:11.8	sha256:73c35e8483b56390cc98f8d6d9840244bd03c929aea7109490641b9389a18088
+valkey/valkey:8.1-alpine	sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+valkey/valkey:9.1-alpine	sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0
