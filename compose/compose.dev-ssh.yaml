@@ -7,7 +7,7 @@ services:
     volumes: *appvolumes
 
   ssh:
-    image: markoshust/ssh
+    image: markoshust/ssh:latest@sha256:0aab61ee977c1e3391848ebb4403e29fe2c93e271c013c6a78ffaae32624ab41
     ports:
       - "22:22"
     volumes: *appvolumes

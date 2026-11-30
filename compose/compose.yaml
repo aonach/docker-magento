@@ -12,14 +12,12 @@
 
 services:
   app:
-    image: markoshust/magento-nginx:1.24-0
+    image: markoshust/magento-nginx:1.24-0@sha256:58b4b252bf8efe860fad35759a17361bb84cb2ed939c19cf143593ffa32edf9d
     ports:
       - "80:8000"
       - "443:8443"
     volumes: &appvolumes
       - ~/.composer:/var/www/.composer:cached
-      - ~/.ssh/id_rsa:/var/www/.ssh/id_rsa:cached
-      - ~/.ssh/known_hosts:/var/www/.ssh/known_hosts:cached
       - ./wordpress:/var/www/wordpress:cached
       - ./src:/var/www/html:cached
       - sockdata:/sock
@@ -31,13 +29,13 @@ services:
       - "host.docker.internal:host-gateway"
 
   phpfpm:
-    image: markoshust/magento-php:8.2-fpm
+    image: markoshust/magento-php:8.2-fpm@sha256:8a31bb425307f77205a3ff0510c88dc93132cdef0400dbb5b714b012669bed37
     volumes: *appvolumes
     env_file: env/phpfpm.env
     #extra_hosts: *appextrahosts
 
   db:
-    image: mariadb:10.4
+    image: mariadb:10.4@sha256:d1bd4c46e650e414b54c1667dcaca6ff3e6c044c2682600e477fcbfa4129b1f2
     command:
       --max_allowed_packet=64M
       --optimizer_use_condition_selectivity=1
@@ -63,7 +61,7 @@ services:
   #    - dbdata:/var/lib/mysql
 
   redis:
-    image: redis:7.2-alpine
+    image: redis:7.2-alpine@sha256:a40e29800d387e3cf9431902e1e7a362e4d819233d68ae39380532c3310091ac
     ports:
       - "6379:6379"
 
@@ -90,7 +88,7 @@ services:
   # update the bin/setup command to use the $ES_HOST variable as the value for
   # the --elasticsearch-host argument passed to bin/magento setup:install.
   elasticsearch:
-    image: markoshust/magento-elasticsearch:7.17
+    image: markoshust/magento-elasticsearch:7.17-1@sha256:8361fcad329c621da94ff2205c51b53d090cd7b22c2bf386a16c5dd3a26ee1d1
     ports:
       - "9200:9200"
       - "9300:9300"
@@ -108,7 +106,7 @@ services:
       - "max_map_count=262144"
 
   rabbitmq:
-    image: markoshust/magento-rabbitmq:3.12-0
+    image: markoshust/magento-rabbitmq:3.12-0@sha256:d6c95daba0baaaba7b2773d3d76d6073efb141a2e967d46529aa884b9d1c1a41
     ports:
       - "15672:15672"
       - "5672:5672"
@@ -117,7 +115,7 @@ services:
     env_file: env/rabbitmq.env
 
   mailcatcher:
-    image: sj26/mailcatcher
+    image: sj26/mailcatcher:latest@sha256:3234c4b4d29d2278873d2ad64b08b5ee46eff92125b245c4aa701ed116a6f3f5
     ports:
       - "1080:1080"
 
